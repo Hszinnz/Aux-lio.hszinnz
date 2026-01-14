@@ -1,0 +1,387 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { 
+  Target, Zap, Smartphone, Settings, CheckCircle2, 
+  Lock, User, LogOut, AlertTriangle, Power, Cpu, RefreshCw, Crosshair
+} from 'lucide-react';
+
+const App = () => {
+  // --- Estados de Autenticação ---
+  const [isAuthenticated, setIsAuthenticated] = useState(() => {
+    return localStorage.getItem('zt_auth_pro_v2') === 'true';
+  });
+  const [loginUser, setLoginUser] = useState('');
+  const [password, setPassword] = useState('');
+  const [loginError, setLoginError] = useState('');
+
+  // --- Estados do Painel ---
+  const [activeTab, setActiveTab] = useState('aimbot');
+  const [precision, setPrecision] = useState(180);
+  const [fov, setFov] = useState(75);
+  const [deviceModel, setDeviceModel] = useState('');
+  
+  // Status do Sistema
+  const [isBypassOnline, setIsBypassOnline] = useState(false);
+  const [isInjecting, setIsInjecting] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [injectionComplete, setInjectionComplete] = useState(false);
+  const [terminalLines, setTerminalLines] = useState([]);
+
+  // Estado das Configurações Geradas
+  const [generatedSensi, setGeneratedSensi] = useState(null);
+  const [isGenerating, setIsGenerating] = useState(false);
+  
+  const [options, setOptions] = useState({
+    priorizarCabeca: true,
+    melhorarPrecisao: true,
+    estabilizarMira: true,
+    aimbotLegit: false,
+    fps120: true,
+    removerLag: true,
+    tirarDelay: true,
+    controladorTreme: false
+  });
+
+  const terminalRef = useRef(null);
+
+  useEffect(() => {
+    if (terminalRef.current) {
+      terminalRef.current.scrollTop = terminalRef.current.scrollHeight;
+    }
+  }, [terminalLines]);
+
+  // --- Lógica de Login ---
+  const handleLogin = (e) => {
+    e.preventDefault();
+    if (loginUser === 'Hszinnz_' && password === 'xwwy7ztx') {
+      setIsAuthenticated(true);
+      localStorage.setItem('zt_auth_pro_v2', 'true');
+      setLoginError('');
+    } else {
+      setLoginError('Acesso Negado: Credenciais Inválidas');
+    }
+  };
+
+  const handleLogout = () => {
+    setIsAuthenticated(false);
+    localStorage.removeItem('zt_auth_pro_v2');
+    setLoginUser('');
+    setPassword('');
+  };
+
+  const toggleOption = (key) => {
+    setOptions(prev => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  // --- Lógica de Geração (Valores entre 100 e 200) ---
+  const generateRandomSensi = () => {
+    setIsGenerating(true);
+    setGeneratedSensi(null);
+    
+    // Função auxiliar para gerar entre 100 e 200
+    const getHighSensi = () => Math.floor(Math.random() * (200 - 100 + 1)) + 100;
+
+    setTimeout(() => {
+      const newSensi = {
+        geral: getHighSensi(),
+        pontoVermelho: getHighSensi(),
+        mira2x: getHighSensi(),
+        mira4x: getHighSensi(),
+        awm: getHighSensi(),
+        dpi: [411, 441, 500, 580, 600, 720, 800, 960][Math.floor(Math.random() * 8)],
+        botao: Math.floor(Math.random() * (65 - 40 + 1)) + 40
+      };
+      
+      // Ajusta o slider de precisão também para um valor alto sugerido
+      setPrecision(Math.floor(Math.random() * (200 - 150 + 1)) + 150);
+      
+      setGeneratedSensi(newSensi);
+      setIsGenerating(false);
+    }, 1000);
+  };
+
+  // --- Lógica de Injeção ---
+  const startInjection = () => {
+    if (!deviceModel.trim()) return;
+    setIsInjecting(true);
+    setInjectionComplete(false);
+    setProgress(0);
+    setTerminalLines(["[INÍCIO] Iniciando rotinas de injeção..."]);
+
+    const steps = [
+      "Ajustando buffers de sensibilidade...",
+      `Sincronizando precisão em ${precision}/200...`,
+      "Otimizando FOV para Headshots...",
+      "Injetando bypass ante-cheat ZT...",
+      "Limpando cache de latência...",
+      "ZT PRO: Prisioneiros de mira liberados."
+    ];
+
+    let currentStep = 0;
+    const interval = setInterval(() => {
+      setProgress(prev => {
+        if (prev >= 100) {
+          clearInterval(interval);
+          setTimeout(() => {
+            setIsInjecting(false);
+            setInjectionComplete(true);
+            setIsBypassOnline(true);
+          }, 500);
+          return 100;
+        }
+        
+        if (prev > (currentStep + 1) * 15 && currentStep < steps.length) {
+          setTerminalLines(old => [...old, `[SISTEMA] ${steps[currentStep]}`]);
+          currentStep++;
+        }
+        
+        return prev + 2;
+      });
+    }, 50);
+  };
+
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-black flex items-center justify-center p-4 font-sans select-none overflow-hidden relative text-white">
+        <MatrixBackground color="rgba(220, 38, 38, 0.15)" />
+        <div className="w-full max-w-[340px] bg-zinc-950 border-2 border-red-600 rounded-[40px] p-8 shadow-[0_0_50px_rgba(220,38,38,0.4)] relative z-10 backdrop-blur-sm">
+          <header className="text-center mb-8">
+            <div className="w-20 h-20 bg-red-600/10 border-2 border-red-600 rounded-full flex items-center justify-center mx-auto mb-4 shadow-[0_0_20px_rgba(220,38,38,0.3)]">
+              <Lock className="text-red-600 w-10 h-10" />
+            </div>
+            <h2 className="text-3xl font-black italic tracking-tighter uppercase">ZT SENSI PRO</h2>
+            <p className="text-[10px] text-zinc-500 font-bold tracking-widest uppercase mt-2">Acesso Restrito</p>
+          </header>
+          <form onSubmit={handleLogin} className="space-y-4">
+            <div className="relative">
+              <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
+              <input type="text" placeholder="Utilizador" value={loginUser} onChange={(e) => setLoginUser(e.target.value)} className="w-full bg-zinc-900/50 border border-zinc-800 rounded-xl py-4 pl-10 pr-4 text-sm focus:border-red-600 outline-none transition-all" />
+            </div>
+            <div className="relative">
+              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
+              <input type="password" placeholder="Palavra-passe" value={password} onChange={(e) => setPassword(e.target.value)} className="w-full bg-zinc-900/50 border border-zinc-800 rounded-xl py-4 pl-10 pr-4 text-sm focus:border-red-600 outline-none transition-all" />
+            </div>
+            {loginError && <p className="text-red-500 text-[10px] text-center font-bold uppercase animate-pulse">{loginError}</p>}
+            <button type="submit" className="w-full bg-red-600 hover:bg-red-700 text-white font-black italic py-4 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all active:scale-95 uppercase tracking-tighter">Aceder Painel</button>
+          </form>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-black flex items-center justify-center p-4 font-sans select-none overflow-hidden relative text-white">
+      <MatrixBackground color="rgba(220, 38, 38, 0.2)" />
+      
+      <div className="w-full max-w-[360px] bg-zinc-950/95 border-2 border-red-600 rounded-[45px] overflow-hidden shadow-[0_0_60px_rgba(220,38,38,0.5)] relative flex flex-col h-[800px] backdrop-blur-md z-10">
+        
+        <header className="pt-10 pb-4 px-6 text-center border-b border-red-900/30 relative flex flex-col items-center">
+          <button onClick={handleLogout} className="absolute right-8 top-10 text-zinc-600 hover:text-red-500 transition-colors">
+            <LogOut size={18} />
+          </button>
+          <div className="bg-red-600/10 border border-red-600/30 px-4 py-1 rounded-full mb-3 shadow-[0_0_10px_rgba(220,38,38,0.2)]">
+            <h1 className="text-sm font-black italic tracking-tight text-white">@Hszinnz_</h1>
+          </div>
+          <div className="flex gap-2 w-full mt-2">
+            {['aimbot', 'otimização', 'injetar'].map((tab) => (
+              <button 
+                key={tab} 
+                onClick={() => setActiveTab(tab)} 
+                className={`flex-1 py-2 text-[10px] font-black uppercase transition-all rounded-lg border ${activeTab === tab ? 'bg-red-600 border-red-400 text-white shadow-[0_0_15px_rgba(220,38,38,0.4)]' : 'bg-transparent border-zinc-800 text-zinc-500'}`}
+              >
+                {tab}
+              </button>
+            ))}
+          </div>
+        </header>
+
+        <main className="p-5 overflow-y-auto flex-grow scrollbar-hide">
+          
+          {activeTab === 'aimbot' && (
+            <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+              <Slider label="Precisão de Injeção (0-200)" value={precision} min={0} max={200} onChange={setPrecision} />
+              
+              <div className="space-y-3 pt-2">
+                <Toggle label="Focar Cabeça" active={options.priorizarCabeca} onClick={() => toggleOption('priorizarCabeca')} />
+                <Toggle label="Calibração de Mira" active={options.melhorarPrecisao} onClick={() => toggleOption('melhorarPrecisao')} />
+                <Toggle label="Estabilizar Mira" active={options.estabilizarMira} onClick={() => toggleOption('estabilizarMira')} />
+                <Toggle label="Aimbot Suave" active={options.aimbotLegit} onClick={() => toggleOption('aimbotLegit')} />
+              </div>
+
+              <Slider label={`FOV Dinâmico: ${fov}°`} value={fov} min={0} max={180} onChange={setFov} />
+            </div>
+          )}
+
+          {activeTab === 'otimização' && (
+            <div className="space-y-3 animate-in fade-in slide-in-from-bottom-4 duration-500">
+               <Toggle label="Unlock 120 FPS" active={options.fps120} onClick={() => toggleOption('fps120')} />
+               <Toggle label="Remover Latência" active={options.removerLag} onClick={() => toggleOption('removerLag')} />
+               <Toggle label="Zero Delay de Toque" active={options.tirarDelay} onClick={() => toggleOption('tirarDelay')} />
+               <Toggle label="Anti-Trepidação" active={options.controladorTreme} onClick={() => toggleOption('controladorTreme')} />
+               
+               <div className="mt-8 p-5 rounded-3xl bg-red-950/10 border border-red-900/30 flex flex-col gap-4">
+                  <h3 className="text-[10px] font-black text-zinc-500 uppercase tracking-widest text-center">Estado do Bypass</h3>
+                  <div className="flex items-center justify-center gap-3">
+                    <div className={`w-3 h-3 rounded-full ${isBypassOnline ? 'bg-green-500 animate-pulse shadow-[0_0_10px_rgba(34,197,94,0.5)]' : 'bg-red-600 shadow-[0_0_10px_rgba(220,38,38,0.5)]'}`} />
+                    <span className={`text-xs font-bold uppercase ${isBypassOnline ? 'text-green-500' : 'text-red-600'}`}>
+                      {isBypassOnline ? 'Bypass Ativo (200%)' : 'Aguardando Injeção'}
+                    </span>
+                  </div>
+               </div>
+            </div>
+          )}
+
+          {activeTab === 'injetar' && (
+            <div className="flex flex-col h-full space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-500 pb-4">
+              <div className="bg-zinc-900/40 border border-zinc-800 rounded-3xl p-4">
+                <label className="text-[10px] text-zinc-500 font-black uppercase block mb-2 tracking-widest text-center">Configurar Dispositivo</label>
+                <div className="relative">
+                  <Smartphone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-red-600" />
+                  <input type="text" placeholder="Modelo do Celular" value={deviceModel} onChange={(e) => setDeviceModel(e.target.value)} className="w-full bg-black border border-zinc-800 rounded-2xl py-3 pl-10 pr-4 text-xs text-white focus:border-red-600 outline-none transition-colors" />
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                {isInjecting ? (
+                  <div className="w-full space-y-4 text-center py-4">
+                    <div className="relative w-full h-20 flex items-center justify-center">
+                       <div className="absolute inset-0 border-4 border-zinc-900 rounded-full" />
+                       <svg className="w-20 h-20 transform -rotate-90">
+                          <circle cx="40" cy="40" r="34" stroke="currentColor" strokeWidth="6" fill="transparent" className="text-red-600" strokeDasharray={213.6} strokeDashoffset={213.6 - (213.6 * progress) / 100} />
+                       </svg>
+                       <span className="absolute text-lg font-black text-white italic">{progress}%</span>
+                    </div>
+                    
+                    <div className="bg-black border border-red-900/50 p-3 rounded-xl h-24 overflow-y-auto font-mono text-[8px] text-red-500 text-left" ref={terminalRef}>
+                       {terminalLines.map((line, i) => (
+                         <div key={i} className="mb-0.5 font-bold italic">{line}</div>
+                       ))}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    <button onClick={startInjection} disabled={!deviceModel.trim() || injectionComplete} className={`w-full py-4 rounded-3xl font-black italic text-md shadow-xl transition-all transform active:scale-95 uppercase ${deviceModel.trim() && !injectionComplete ? 'bg-red-600 text-white shadow-[0_0_20px_rgba(220,38,38,0.4)]' : 'bg-zinc-900 text-zinc-700 cursor-not-allowed'}`}>
+                      {injectionComplete ? 'Injeção Concluída' : 'Iniciar Injeção'}
+                    </button>
+
+                    <button 
+                      onClick={generateRandomSensi}
+                      disabled={isGenerating}
+                      className="w-full py-3 bg-transparent border-2 border-red-600/30 text-red-600 rounded-3xl font-black italic text-xs flex items-center justify-center gap-2 hover:bg-red-600/10 transition-all active:scale-95 uppercase"
+                    >
+                      <RefreshCw className={`w-3.5 h-3.5 ${isGenerating ? 'animate-spin' : ''}`} />
+                      {isGenerating ? 'Gerando...' : 'Gerador de configuração'}
+                    </button>
+
+                    {generatedSensi && (
+                      <div className="space-y-2 animate-in slide-in-from-bottom-2 duration-500">
+                        <div className="grid grid-cols-2 gap-2">
+                           <SensiCard label="Geral" value={generatedSensi.geral} color="text-white" />
+                           <SensiCard label="Red Dot" value={generatedSensi.pontoVermelho} color="text-red-500" />
+                        </div>
+                        <div className="grid grid-cols-3 gap-2">
+                          <SensiCard label="Mira 2x" value={generatedSensi.mira2x} />
+                          <SensiCard label="Mira 4x" value={generatedSensi.mira4x} />
+                          <SensiCard label="AWM" value={generatedSensi.awm} />
+                        </div>
+                        <div className="grid grid-cols-2 gap-2">
+                          <SensiCard label="DPI Sorteada" value={generatedSensi.dpi} />
+                          <SensiCard label="Botão (%)" value={generatedSensi.botao} />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+        </main>
+
+        <footer className="py-4 border-t border-red-900/20 text-center bg-black/50">
+          <div className="flex justify-center items-center gap-4 text-zinc-600">
+             <div className="flex items-center gap-1">
+                <Cpu size={10} className="text-red-600" />
+                <span className="text-[8px] font-black uppercase">ZT ENGINE V2</span>
+             </div>
+             <div className="flex items-center gap-1">
+                <Zap size={10} className="text-red-600" />
+                <span className="text-[8px] font-black uppercase">HIGH SENSI ONLY</span>
+             </div>
+          </div>
+          <p className="text-[7px] font-black text-zinc-800 uppercase tracking-[0.4em] mt-1">Hszinnz_ Performance Systems</p>
+        </footer>
+      </div>
+    </div>
+  );
+};
+
+// --- Componentes Auxiliares ---
+
+const SensiCard = ({ label, value, color = "text-white" }) => (
+  <div className="bg-red-600/5 border border-red-900/30 p-2.5 rounded-xl text-center shadow-[0_0_10px_rgba(220,38,38,0.05)]">
+    <p className="text-[7px] text-zinc-500 font-black uppercase mb-0.5 truncate">{label}</p>
+    <p className={`text-md font-black italic ${color}`}>{value}</p>
+  </div>
+);
+
+const MatrixBackground = ({ color }) => {
+  const canvasRef = useRef(null);
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const chars = "10";
+    const fontSize = 14;
+    const columns = canvas.width / fontSize;
+    const drops = Array(Math.floor(columns)).fill(1);
+    const draw = () => {
+      ctx.fillStyle = "rgba(0, 0, 0, 0.05)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = color;
+      ctx.font = `${fontSize}px monospace`;
+      for (let i = 0; i < drops.length; i++) {
+        const text = chars[Math.floor(Math.random() * chars.length)];
+        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+        drops[i]++;
+      }
+    };
+    const interval = setInterval(draw, 33);
+    return () => clearInterval(interval);
+  }, [color]);
+  return <canvas ref={canvasRef} className="fixed inset-0 z-0 pointer-events-none" />;
+};
+
+const Slider = ({ label, value, min, max, onChange }) => (
+  <div className="space-y-2">
+    <div className="flex justify-between items-end">
+      <span className="text-[10px] font-black uppercase text-zinc-500 tracking-wider">{label}</span>
+      <span className="text-xs font-black text-red-600">{value}</span>
+    </div>
+    <input 
+      type="range" 
+      min={min} 
+      max={max} 
+      value={value} 
+      onChange={(e) => onChange(parseInt(e.target.value))} 
+      className="w-full h-1 bg-zinc-900 rounded-lg appearance-none cursor-pointer accent-red-600" 
+    />
+  </div>
+);
+
+const Toggle = ({ label, active, onClick }) => (
+  <div 
+    onClick={onClick} 
+    className={`flex items-center justify-between p-3 rounded-2xl border transition-all cursor-pointer ${active ? 'bg-red-600/5 border-red-600/40 shadow-[0_0_15px_rgba(220,38,38,0.1)]' : 'bg-zinc-900/20 border-zinc-800'}`}
+  >
+    <span className={`text-[10px] font-black uppercase italic tracking-tight ${active ? 'text-white' : 'text-zinc-600'}`}>{label}</span>
+    <div className={`w-8 h-4 rounded-full relative transition-all duration-300 ${active ? 'bg-red-600' : 'bg-zinc-800'}`}>
+      <div className={`absolute top-0.5 w-3 h-3 bg-white rounded-full transition-all duration-300 ${active ? 'translate-x-4' : 'translate-x-0'}`} />
+    </div>
+  </div>
+);
+
+export default App;
+
